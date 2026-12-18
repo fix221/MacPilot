@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0b0f">
+  <title>MacPilot — Local Console</title>
+  <link rel="stylesheet" href="/static/fonts.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/vendor/chart.umd.min.js"></script>
+  <script defer src="/static/i18n.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="skip.link">Skip to main content</a>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Main navigation" data-i18n-aria-label="nav.label_sidebar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">M</div>
+      <div class="brand-text"><strong>MacPilot</strong><small data-i18n="brand.subtitle">Local Console</small></div>
+    </div>
+    <nav class="nav" aria-label="Pages" data-i18n-aria-label="nav.label_pages">
+      <button class="nav-item active" data-page="dashboard" aria-current="page">
+        <span class="nav-ico" aria-hidden="true"></span><span class="nav-txt" data-i18n="nav.dashboard">Overview</span>
+      </button>
+      <button class="nav-item" data-page="ai">
+        <span class="nav-ico" aria-hidden="true"></span><span class="nav-txt" data-i18n="nav.ai">AI Lab</span>
+      </button>
+      <button class="nav-item" data-page="network">
+        <span class="nav-ico" aria-hidden="true"></span><span class="nav-txt" data-i18n="nav.network">Network</span>
+      </button>
+      <button class="nav-item" data-page="system">
+        <span class="nav-ico" aria-hidden="true"></span><span class="nav-txt" data-i18n="nav.system">System</span>
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="status-dot" aria-hidden="true"></span>
+      <div><strong data-i18n="sidebar.running">Running locally</strong><small data-i18n="sidebar.localhost">Loopback only · 127.0.0.1</small></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">YOUR MAC, AT A GLANCE</div>
+        <h1 id="page-title" data-i18n="page.dashboard">System Overview</h1>
+      </div>
+      <div class="top-right">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="top-live" data-i18n="topbar.live">Live monitoring</span>
+        <span class="divider" aria-hidden="true"></span>
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to Chinese" title="Switch to Chinese">中文</button>
+        <span class="divider" aria-hidden="true"></span>
+        <time id="clock" aria-live="off">--:--:--</time>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard" aria-labelledby="page-title">
+      <div class="welcome-row">
+        <div>
+          <h2><span data-i18n="dash.running">System status</span> <span class="tiny-live">LIVE</span></h2>
+          <p id="device-subtitle" data-i18n="dash.loading_info">Reading device info…</p>
+        </div>
+        <span class="refresh-pill" data-i18n="dash.autorefresh">Auto refresh · 2s</span>
+      </div>
+
+      <div class="metric-grid">
+        <article class="metric-card" data-accent="violet">
+          <div class="card-top"><span data-i18n="dash.cpu_usage">CPU usage</span><span class="icon-box" aria-hidden="true"></span></div>
+          <div class="metric-value"><span id="cpu-val">--</span><small>%</small></div>
+          <div class="meter" role="presentation"><i id="cpu-bar"></i></div>
+          <div class="card-foot"><span id="cpu-count" data-i18n="dash.cpu_cores_initial">Logical cores --</span><span data-i18n="dash.processor">Processor</span></div>
+        </article>
+        <article class="metric-card" data-accent="blue">
+          <div class="card-top"><span data-i18n="dash.mem_usage">Memory usage</span><span class="icon-box" aria-hidden="true"></span></div>
+          <div class="metric-value"><span id="mem-val">--</span><small>%</small></div>
+          <div class="meter" role="presentation"><i id="mem-bar"></i></div>
+          <div class="card-foot"><span id="mem-detail">-- / --</span><span id="mem-hint" class="foot-badge">--</span></div>
+        </article>
+        <article class="metric-card" data-accent="green">
+          <div class="card-top"><span data-i18n="dash.disk_usage">Disk usage</span><span class="icon-box" aria-hidden="true"></span></div>
+          <div class="metric-value"><span id="disk-val">--</span><small>%</small></div>
+          <div class="meter" role="presentation"><i id="disk-bar"></i></div>
+          <div class="card-foot"><span id="disk-detail" data-i18n="dash.disk_avail_initial">-- free</span><span data-i18n="dash.boot_volume">Boot volume</span></div>
+        </article>
+        <article class="metric-card" data-accent="amber">
+          <div class="card-top"><span data-i18n="dash.swap_usage">Swap usage</span><span class="icon-box" aria-hidden="true"></span></div>
+          <div class="metric-value"><span id="swap-val">--</span><small>%</small></div>
+          <div class="meter" role="presentation"><i id="swap-bar"></i></div>
+          <div class="card-foot"><span id="swap-detail">-- / --</span><span data-i18n="dash.virtual_mem">Virtual memory</span></div>
+        </article>
+      </div>
+
+      <div class="chart-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h3 data-i18n="dash.cpu_chart_title">CPU load</h3><p data-i18n="dash.cpu_chart_sub">Last 60 samples</p></div><span class="legend"><i class="legend-dot violet" aria-hidden="true"></i>CPU %</span></div>
+          <div class="chart-wrap"><canvas id="cpu-chart" aria-label="CPU usage history chart" data-i18n-aria-label="dash.cpu_chart_aria" role="img"></canvas></div>
+        </article>
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><h3 data-i18n="dash.net_chart_title">Network throughput</h3><p data-i18n="dash.net_chart_sub">Live upload / download</p></div><span class="legend"><i class="legend-dot violet" aria-hidden="true"></i><span data-i18n="dash.net_upload">Upload</span><i class="legend-dot blue" aria-hidden="true"></i><span data-i18n="dash.net_download">Download</span><span class="legend-unit">Mbps</span></span></div>
+          <div class="chart-wrap"><canvas id="net-chart" aria-label="Network throughput history chart" data-i18n-aria-label="dash.net_chart_aria" role="img"></canvas></div>
+        </article>
+      </div>
+
+      <div class="bottom-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><h3 data-i18n="dash.device_info">Device info</h3><p data-i18n="dash.current_env">Current runtime environment</p></div><span class="panel-icon" data-icon="device" aria-hidden="true"></span></div>
+          <div class="info-list" id="quick-info"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h3 data-i18n="dash.system_summary">System summary</h3><p data-i18n="dash.current_state">Current resource state</p></div><span class="panel-icon" data-icon="summary" aria-hidden="true"></span></div>
+          <div class="quick-stats">
+            <div><span data-i18n="dash.process_count">Processes</span><strong id="process-count">--</strong></div>
+            <div><span data-i18n="dash.uptime">Uptime</span><strong id="uptime">--</strong></div>
+            <div><span data-i18n="dash.load_avg">Load average</span><strong id="loadavg">--</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- AI LAB -->
+    <section class="page" id="page-ai">
+      <div class="welcome-row">
+        <div><h2 data-i18n="ai.title">Local model manager</h2><p data-i18n="ai.subtitle">Scan GGUF models and optionally launch a local llama-server.</p></div>
+        <button class="primary-btn" id="scan-models" data-i18n="ai.scan_models">Scan models</button>
+      </div>
+
+      <article class="panel config-panel">
+        <div class="panel-heading"><div><h3 data-i18n="ai.model_dirs">Model directories</h3><p data-i18n="ai.model_dirs_sub">Type a path or use “Browse…” to pick one in Finder</p></div></div>
+        <form class="inline-form" id="dir-form">
+          <input id="model-dir" placeholder="e.g. ~/Documents/Models" data-i18n-placeholder="ai.dir_placeholder" autocomplete="off" spellcheck="false" aria-label="Model directory path" data-i18n-aria-label="ai.dir_aria">
+          <button class="secondary-btn" id="browse-dir" type="button" data-i18n="ai.browse">Browse…</button>
+          <button class="secondary-btn" id="add-dir" type="submit" data-i18n="ai.add">Add</button>
+        </form>
+        <div id="model-dirs" class="tag-list"><span class="muted" data-i18n="ai.loading">Loading…</span></div>
+      </article>
+
+      <article class="panel config-panel">
+        <div class="panel-heading"><div><h3 data-i18n="ai.server_settings">llama-server settings</h3><p data-i18n="ai.server_settings_sub">Enter a command name or use “Browse…” to pick the executable</p></div></div>
+        <form class="inline-form" id="server-form">
+          <input id="server-path" placeholder="llama-server or /full/path/to/llama-server" data-i18n-placeholder="ai.server_placeholder" autocomplete="off" spellcheck="false" aria-label="llama-server path" data-i18n-aria-label="ai.server_aria">
+          <button class="secondary-btn" id="browse-server" type="button" data-i18n="ai.browse">Browse…</button>
+          <button class="secondary-btn" id="save-server-path" type="submit" data-i18n="ai.save">Save</button>
+        </form>
+        <div class="hint" id="server-hint" data-i18n="ai.not_checked">Not checked yet</div>
+      </article>
+
+      <article class="panel model-panel">
+        <div class="panel-heading"><div><h3 data-i18n="ai.found_models">Discovered models</h3><p id="model-count" data-i18n="ai.model_count_zero">0 models</p></div><span class="panel-icon" data-icon="models" aria-hidden="true"></span></div>
+        <div id="model-list" class="model-list">
+          <div class="empty-state"><span class="empty-ico" aria-hidden="true">✳</span><p data-i18n="ai.no_models_yet">No models scanned yet</p><button class="secondary-btn" id="empty-scan" data-i18n="ai.scan_dir">Scan model directories</button></div>
+        </div>
+      </article>
+
+      <article class="panel config-panel">
+        <div class="panel-heading"><div><h3 data-i18n="ai.server_section">Launch model server</h3><p data-i18n="ai.server_section_sub">Binds to 127.0.0.1 only</p></div><span id="server-state" class="state-badge" data-i18n="ai.not_running">Not running</span></div>
+        <div class="launch-grid">
+          <label><span data-i18n="ai.selected_model">Model</span><select id="selected-model"><option value="" data-i18n="ai.select_model_placeholder">Scan models first</option></select></label>
+          <label><span data-i18n="ai.context_size">Context size</span><select id="context-size"><option>4096</option><option selected>8192</option><option>16384</option><option>32768</option></select></label>
+          <label><span data-i18n="ai.port">Port</span><input id="server-port" type="number" min="1024" max="65535" value="8080" inputmode="numeric"></label>
+        </div>
+        <div class="button-row">
+          <button class="primary-btn" id="start-server" data-i18n="ai.start_server">Start server</button>
+          <button class="danger-btn" id="stop-server" data-i18n="ai.stop_server">Stop server</button>
+          <span id="server-message" class="hint" role="status"></span>
+        </div>
+        <div class="log-box">
+          <div class="log-head"><span data-i18n="ai.server_log">Server log</span><button class="text-btn" id="refresh-log" type="button" data-i18n="ai.refresh">Refresh</button></div>
+          <pre id="server-log" data-i18n="ai.no_log">No log yet</pre>
+        </div>
+      </article>
+    </section>
+
+    <!-- NETWORK -->
+    <section class="page" id="page-network">
+      <div class="welcome-row"><div><h2 data-i18n="net.title">Network Diagnostics</h2><p data-i18n="net.subtitle">Test DNS resolution and basic connectivity.</p></div></div>
+
+      <article class="panel config-panel">
+        <div class="panel-heading"><div><h3 data-i18n="net.dns_title">DNS lookup</h3><p data-i18n="net.dns_sub">Enter a hostname or IP address</p></div></div>
+        <form class="inline-form" id="dns-form">
+          <input id="dns-host" value="example.com" placeholder="example.com" autocomplete="off" spellcheck="false" aria-label="DNS lookup target" data-i18n-aria-label="net.dns_aria">
+          <button class="primary-btn" id="run-dns" type="submit" data-i18n="net.dns_btn">Look up</button>
+        </form>
+        <pre class="result-box" id="dns-result" aria-live="polite">Waiting for a lookup…</pre>
+      </article>
+
+      <article class="panel config-panel">
+        <div class="panel-heading"><div><h3 data-i18n="net.ping_title">Ping connectivity</h3><p data-i18n="net.ping_sub">Sends 4 ICMP packets; some networks may block ping.</p></div></div>
+        <form class="inline-form" id="ping-form">
+          <input id="ping-host" value="1.1.1.1" placeholder="1.1.1.1" autocomplete="off" spellcheck="false" aria-label="Ping target" data-i18n-aria-label="net.ping_aria">
+          <button class="primary-btn" id="run-ping" type="submit" data-i18n="net.ping_btn">Run test</button>
+        </form>
+        <pre class="result-box" id="ping-result" aria-live="polite">Waiting for a test…</pre>
+      </article>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="page" id="page-system">
+      <div class="welcome-row">
+        <div><h2 data-i18n="sys.title">System Info</h2><p data-i18n="sys.subtitle">Current device and runtime details.</p></div>
+        <button class="secondary-btn" id="refresh-info" data-i18n="sys.refresh">Refresh info</button>
+      </div>
+      <article class="panel">
+        <div class="info-list full-info" id="full-info"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+      </article>
+      <article class="panel note-panel">
+        <strong data-i18n="sys.permissions_title">About permissions</strong>
+        <p data-i18n="sys.permissions_body">MacPilot runs as a normal user. It never modifies SIP, SSV, MDM configuration or system files; features that need higher privileges should be designed separately and explicitly authorized.</p>
+      </article>
+    </section>
+
+    <footer>
+      <span>MacPilot <em>0.1.0</em></span>
+      <span class="footer-right">LOCAL-FIRST · BUILT FOR YOUR MAC</span>
+    </footer>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
